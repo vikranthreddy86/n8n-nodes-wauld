@@ -261,36 +261,38 @@ export const credentialIssueDescription: INodeProperties[] = [
 		],
 	},
 	{
-		displayName: 'Expiry Date',
-		name: 'expireTime',
-		type: 'dateTime',
-		default: '',
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
 		displayOptions: {
 			show: showOnlyForCredentialIssue,
 		},
-		description:
-			'Enter the expiry date for the credential. Leave this field blank if the credential should not expire.',
-	},
-	{
-		displayName: 'Shareable',
-		name: 'sharable',
-		type: 'boolean',
-		default: true,
-		displayOptions: {
-			show: showOnlyForCredentialIssue,
-		},
-		description:
-			'Whether the recipient can share the issued credential externally',
-	},
-	{
-		displayName: 'Add to LinkedIn',
-		name: 'linkedIn',
-		type: 'boolean',
-		default: true,
-		displayOptions: {
-			show: showOnlyForCredentialIssue,
-		},
-		description:
-			'Whether the recipient can add the issued credential to their LinkedIn profile',
+		options: [
+			{
+				displayName: 'Add to LinkedIn',
+				name: 'linkedIn',
+				type: 'boolean',
+				default: true,
+				description:
+					'Whether the recipient can add the issued credential to their LinkedIn profile',
+			},
+			{
+				displayName: 'Expiry Date',
+				name: 'expireTime',
+				type: 'dateTime',
+				default: '',
+				description:
+					'The expiry date for the credential. Leave unset if the credential should not expire.',
+			},
+			{
+				displayName: 'Shareable',
+				name: 'sharable',
+				type: 'boolean',
+				default: true,
+				description: 'Whether the recipient can share the issued credential externally',
+			},
+		],
 	},
 ];

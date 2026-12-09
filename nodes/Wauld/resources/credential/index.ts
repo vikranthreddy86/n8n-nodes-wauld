@@ -34,9 +34,10 @@ export const credentialDescription: INodeProperties[] = [
 							attributes:
 								'={{$parameter.attributes.attributeValues || []}}',
 							expireTime:
-								'={{$parameter.expireTime ? $parameter.expireTime + "Z" : undefined}}',
-							sharable: '={{$parameter.sharable}}',
-							linkedIn: '={{$parameter.linkedIn}}',
+								'={{$parameter.additionalFields.expireTime ? $parameter.additionalFields.expireTime + "Z" : undefined}}',
+							// Not added in the UI means the previous default: allowed
+							sharable: '={{$parameter.additionalFields.sharable !== false}}',
+							linkedIn: '={{$parameter.additionalFields.linkedIn !== false}}',
 						},
 					},
 				},
