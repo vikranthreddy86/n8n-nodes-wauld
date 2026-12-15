@@ -26,7 +26,7 @@ export const credentialDescription: INodeProperties[] = [
 						method: 'POST',
 						url: '/wauld.CredentialService/PublishAdhocCredential',
 						body: {
-							parent: '={{$parameter.document}}',
+							parent: '={{$parameter.document.trim()}}',
 							recipient: {
 								name: '={{$parameter.recipientName}}',
 								email: '={{$parameter.recipientEmail}}',

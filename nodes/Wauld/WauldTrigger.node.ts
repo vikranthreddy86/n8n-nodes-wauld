@@ -1,8 +1,6 @@
 import type {
 	IDataObject,
 	IHookFunctions,
-	ILoadOptionsFunctions,
-	INodePropertyOptions,
 	INodeType,
 	INodeTypeDescription,
 	IWebhookFunctions,
@@ -14,32 +12,7 @@ import {
 	NodeOperationError,
 } from 'n8n-workflow';
 
-interface WauldWorkspace {
-	id?: string;
-	name?: string;
-}
-
-interface WauldEngagement {
-	id?: string;
-	name?: string;
-}
-
-interface WauldDocument {
-	id?: string;
-	name?: string;
-}
-
-interface ListWorkspacesResponse {
-	workspaces?: WauldWorkspace[];
-}
-
-interface ListEngagementsResponse {
-	engagements?: WauldEngagement[];
-}
-
-interface ListDocumentsResponse {
-	documents?: WauldDocument[];
-}
+import { getDocumentField, searchDocumentById } from './shared/document';
 
 export class WauldTrigger implements INodeType {
 	description: INodeTypeDescription = {
@@ -75,208 +48,15 @@ export class WauldTrigger implements INodeType {
 			},
 		],
 		properties: [
-			{
-				displayName: 'Workspace Name or ID',
-				name: 'workspace',
-				type: 'options',
-				required: true,
-				default: '',
-				noDataExpression: true,
-				description: 'Choose from the list, or specify an ID using an expression. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
-				hint: 'Choose the Wauld workspace where the relevant document is located.',
-				typeOptions: {
-					loadOptionsMethod: 'getWorkspaces',
-				},
-			},
-			{
-				displayName: 'Engagement Name or ID',
-				name: 'engagement',
-				type: 'options',
-				required: true,
-				default: '',
-				noDataExpression: true,
-				description: 'Choose from the list, or specify an ID using an expression. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
-				hint: 'Choose the engagement that contains the document you want this workflow to monitor.',
-				typeOptions: {
-					loadOptionsMethod: 'getEngagements',
-					loadOptionsDependsOn: ['workspace'],
-				},
-			},
-			{
-				displayName: 'Document Name or ID',
-				name: 'document',
-				type: 'options',
-				required: true,
-				default: '',
-				noDataExpression: true,
-				description: 'Choose from the list, or specify an ID using an expression. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
-				hint: 'Choose the document for this trigger. The workflow will run whenever a credential is issued for this document.',
-				typeOptions: {
-					loadOptionsMethod: 'getDocuments',
-					loadOptionsDependsOn: ['engagement'],
-				},
-			},
+			getDocumentField(
+				'The workflow will run whenever a credential is issued for this document.',
+			),
 		],
 	};
 
 	methods = {
-		loadOptions: {
-			async getWorkspaces(
-				this: ILoadOptionsFunctions,
-			): Promise<INodePropertyOptions[]> {
-				const credentials = await this.getCredentials('wauldApi');
-
-				const accountId = credentials.accountId;
-
-				if (typeof accountId !== 'string' || accountId.length === 0) {
-					return [];
-				}
-
-				const response =
-					(await this.helpers.httpRequestWithAuthentication.call(
-						this,
-						'wauldApi',
-						{
-							method: 'POST',
-							url: 'https://wauld.com/wauld.WorkspaceService/ListWorkspaces',
-							headers: {
-								'Content-Type': 'application/json',
-								'Connect-Protocol-Version': '1',
-							},
-							body: {
-								parent: accountId,
-								pageSize: 25,
-							},
-							json: true,
-						},
-					)) as ListWorkspacesResponse;
-
-				const workspaces = Array.isArray(response.workspaces)
-					? response.workspaces
-					: [];
-
-				return workspaces
-					.filter(
-						(
-							workspace,
-						): workspace is Required<
-							Pick<WauldWorkspace, 'id' | 'name'>
-						> =>
-							typeof workspace.id === 'string' &&
-							typeof workspace.name === 'string',
-					)
-					.map((workspace) => ({
-						name: workspace.name,
-						value: workspace.id,
-					}))
-					.sort((a, b) => a.name.localeCompare(b.name));
-			},
-
-			async getEngagements(
-				this: ILoadOptionsFunctions,
-			): Promise<INodePropertyOptions[]> {
-				const workspace =
-					this.getCurrentNodeParameter('workspace');
-
-				if (
-					typeof workspace !== 'string' ||
-					workspace.length === 0
-				) {
-					return [];
-				}
-
-				const response =
-					(await this.helpers.httpRequestWithAuthentication.call(
-						this,
-						'wauldApi',
-						{
-							method: 'POST',
-							url: 'https://wauld.com/wauld.EngagementService/ListEngagements',
-							headers: {
-								'Content-Type': 'application/json',
-								'Connect-Protocol-Version': '1',
-							},
-							body: {
-								parent: workspace,
-								pageSize: 10,
-							},
-							json: true,
-						},
-					)) as ListEngagementsResponse;
-
-				const engagements = Array.isArray(response.engagements)
-					? response.engagements
-					: [];
-
-				return engagements
-					.filter(
-						(
-							engagement,
-						): engagement is Required<
-							Pick<WauldEngagement, 'id' | 'name'>
-						> =>
-							typeof engagement.id === 'string' &&
-							typeof engagement.name === 'string',
-					)
-					.map((engagement) => ({
-						name: engagement.name,
-						value: engagement.id,
-					}))
-					.sort((a, b) => a.name.localeCompare(b.name));
-			},
-
-			async getDocuments(
-				this: ILoadOptionsFunctions,
-			): Promise<INodePropertyOptions[]> {
-				const engagement =
-					this.getCurrentNodeParameter('engagement');
-
-				if (
-					typeof engagement !== 'string' ||
-					engagement.length === 0
-				) {
-					return [];
-				}
-
-				const response =
-					(await this.helpers.httpRequestWithAuthentication.call(
-						this,
-						'wauldApi',
-						{
-							method: 'POST',
-							url: 'https://wauld.com/wauld.DocumentService/ListDocuments',
-							headers: {
-								'Content-Type': 'application/json',
-								'Connect-Protocol-Version': '1',
-							},
-							body: {
-								parent: engagement,
-								pageSize: 10,
-							},
-							json: true,
-						},
-					)) as ListDocumentsResponse;
-
-				const documents = Array.isArray(response.documents)
-					? response.documents
-					: [];
-
-				return documents
-					.filter(
-						(
-							document,
-						): document is Required<
-							Pick<WauldDocument, 'id' | 'name'>
-						> =>
-							typeof document.id === 'string' &&
-							typeof document.name === 'string',
-					)
-					.map((document) => ({
-						name: document.name,
-						value: document.id,
-					}))
-					.sort((a, b) => a.name.localeCompare(b.name));
-			},
+		listSearch: {
+			searchDocumentById,
 		},
 	};
 
@@ -419,9 +199,11 @@ export class WauldTrigger implements INodeType {
 	): Promise<IWebhookResponseData> {
 		const bodyData = this.getBodyData() as IDataObject;
 
-		const selectedDocument = this.getNodeParameter(
-			'document',
-		) as string;
+		const selectedDocument = (
+			this.getNodeParameter('document', '', {
+				extractValue: true,
+			}) as string
+		).trim();
 
 		const document = bodyData.document;
 

@@ -5,6 +5,7 @@ import {
 } from 'n8n-workflow';
 
 import { credentialDescription } from './resources/credential';
+import { searchDocumentById } from './shared/document';
 
 export class Wauld implements INodeType {
 	description: INodeTypeDescription = {
@@ -53,5 +54,11 @@ export class Wauld implements INodeType {
 			},
 			...credentialDescription,
 		],
+	};
+
+	methods = {
+		listSearch: {
+			searchDocumentById,
+		},
 	};
 }

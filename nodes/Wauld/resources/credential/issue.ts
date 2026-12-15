@@ -1,4 +1,5 @@
 import type { INodeProperties } from 'n8n-workflow';
+import { getDocumentField } from '../../shared/document';
 
 const showOnlyForCredentialIssue = {
 	operation: ['issue'],
@@ -6,158 +7,9 @@ const showOnlyForCredentialIssue = {
 };
 
 export const credentialIssueDescription: INodeProperties[] = [
-	{
-		displayName: 'Workspace Name or ID',
-		name: 'workspace',
-		type: 'options',
-		required: true,
-		default: '',
-		displayOptions: {
-			show: showOnlyForCredentialIssue,
-		},
-		description:
-			'Choose from the list, or specify an ID using an expression',
-		hint: 'Choose the Wauld workspace where the document to be issued is located.',
-		typeOptions: {
-			loadOptions: {
-				routing: {
-					request: {
-						method: 'POST',
-						url: '/wauld.WorkspaceService/ListWorkspaces',
-						body: {
-							parent: '={{$credentials.accountId}}',
-							pageSize: 25,
-						},
-					},
-					output: {
-						postReceive: [
-							{
-								type: 'rootProperty',
-								properties: {
-									property: 'workspaces',
-								},
-							},
-							{
-								type: 'setKeyValue',
-								properties: {
-									name: '={{$responseItem.name}}',
-									value: '={{$responseItem.id}}',
-								},
-							},
-							{
-								type: 'sort',
-								properties: {
-									key: 'name',
-								},
-							},
-						],
-					},
-				},
-			},
-		},
-	},
-	{
-		displayName: 'Engagement Name or ID',
-		name: 'engagement',
-		type: 'options',
-		required: true,
-		default: '',
-		displayOptions: {
-			show: showOnlyForCredentialIssue,
-		},
-		description:
-			'Choose from the list, or specify an ID using an expression',
-		hint: 'Choose the engagement that contains the document to be issued.',
-		typeOptions: {
-			loadOptionsDependsOn: ['workspace'],
-			loadOptions: {
-				routing: {
-					request: {
-						method: 'POST',
-						url: '/wauld.EngagementService/ListEngagements',
-						body: {
-							parent: '={{$parameter.workspace}}',
-							pageSize: 10,
-						},
-					},
-					output: {
-						postReceive: [
-							{
-								type: 'rootProperty',
-								properties: {
-									property: 'engagements',
-								},
-							},
-							{
-								type: 'setKeyValue',
-								properties: {
-									name: '={{$responseItem.name}}',
-									value: '={{$responseItem.id}}',
-								},
-							},
-							{
-								type: 'sort',
-								properties: {
-									key: 'name',
-								},
-							},
-						],
-					},
-				},
-			},
-		},
-	},
-	{
-		displayName: 'Document Name or ID',
-		name: 'document',
-		type: 'options',
-		required: true,
-		default: '',
-		displayOptions: {
-			show: showOnlyForCredentialIssue,
-		},
-		description:
-			'Choose from the list, or specify an ID using an expression',
-		hint: 'Choose the document to issue as a credential.',
-		typeOptions: {
-			loadOptionsDependsOn: ['engagement'],
-			loadOptions: {
-				routing: {
-					request: {
-						method: 'POST',
-						url: '/wauld.DocumentService/ListDocuments',
-						body: {
-							parent: '={{$parameter.engagement}}',
-							pageSize: 10,
-						},
-					},
-					output: {
-						postReceive: [
-							{
-								type: 'rootProperty',
-								properties: {
-									property: 'documents',
-								},
-							},
-							{
-								type: 'setKeyValue',
-								properties: {
-									name: '={{$responseItem.name}}',
-									value: '={{$responseItem.id}}',
-								},
-							},
-							{
-								type: 'sort',
-								properties: {
-									key: 'name',
-								},
-							},
-						],
-					},
-				},
-			},
-		},
-	},
+	getDocumentField('Enter the ID of the document to issue as a credential.', {
+		show: showOnlyForCredentialIssue,
+	}),
 	{
 		displayName: 'Recipient Name',
 		name: 'recipientName',
@@ -211,14 +63,14 @@ export const credentialIssueDescription: INodeProperties[] = [
 						description:
 							'Choose a custom attribute from the selected document',
 						typeOptions: {
-							loadOptionsDependsOn: ['document'],
+							loadOptionsDependsOn: ['document.value'],
 							loadOptions: {
 								routing: {
 									request: {
 										method: 'POST',
 										url: '/wauld.DocumentService/GetDocument',
 										body: {
-											id: '={{$parameter.document}}',
+											id: '={{$parameter.document.trim()}}',
 										},
 									},
 									output: {

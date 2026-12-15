@@ -33,11 +33,7 @@ The Wauld integration provides one trigger and one action.
 
 Triggers when a new credential is issued.
 
-The trigger lets you select a:
-
-- Workspace
-- Engagement
-- Document
+The trigger asks for the ID of the document to monitor and shows the document's name.
 
 The workflow runs only when a credential is issued using the selected document.
 
@@ -49,9 +45,7 @@ Issues a new credential using the selected document and recipient details.
 
 The action supports:
 
-- Workspace
-- Engagement
-- Document
+- Document (by ID)
 - Recipient Name
 - Recipient Email
 - Custom Attributes
@@ -93,17 +87,22 @@ To issue a credential from an n8n workflow:
 2. Connect your Wauld account.
 3. Select **Credential** as the resource.
 4. Select **Issue Credential** as the operation.
-5. Choose the workspace where the document is located.
-6. Choose the engagement that contains the document.
-7. Choose the document to issue.
-8. Enter the recipient's name.
-9. Enter the recipient's email address.
-10. Map any custom attributes required by the selected document.
-11. Set an expiry date if the credential should expire.
-12. Configure the **Shareable** and **Add to LinkedIn** options.
-13. Run the workflow.
+5. In **Document**, enter the document ID, then select the document name that appears.
+6. Enter the recipient's name.
+7. Enter the recipient's email address.
+8. Map any custom attributes required by the selected document.
+9. Under **Additional Fields**, optionally set **Expiry Date**, **Shareable** and **Add to LinkedIn**.
+10. Run the workflow.
 
 Wauld will issue the credential using the selected document and recipient details.
+
+### Document ID
+
+Document IDs start with `doc_`.
+
+In the default **From list** mode, enter the ID and select the result to see the document's name. If nothing is found, check the ID and that your Wauld account can access the document.
+
+Use the **By ID** mode to set the ID with an expression.
 
 ### Custom Attributes
 
@@ -133,10 +132,8 @@ To configure the trigger:
 
 1. Add the **Wauld Trigger** node to your workflow.
 2. Connect your Wauld account.
-3. Choose the workspace where the relevant document is located.
-4. Choose the engagement that contains the document.
-5. Choose the document you want the workflow to monitor.
-6. Activate the workflow.
+3. In **Document**, enter the ID of the document to monitor, then select the document name that appears.
+4. Activate the workflow.
 
 The workflow runs whenever a credential is issued using the selected document.
 
